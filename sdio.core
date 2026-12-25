@@ -1,0 +1,85 @@
+CAPI=2:
+name: yshestakov:ip:sdio:0.1.0
+description: "ZipCPU SD card / SDIO host controller (Wishbone slave, no DMA, no AXI) for FPGAs without vendor IO primitives; 1, 4 or 8 data lines"
+
+# The SDIO controller of github.com/ZipCPU/sdspi (rtl/sdio), GPL-3.0, as a FuseSoC core.
+# Only the Wishbone variant without DMA is listed (SDIO_AXI is not defined; OPT_DMA = 0 leaves the DMA engine, the AXI parts and the
+# vendor SERDES/DDR cells (xsd*.v) out). The SPI controller of the repository is in sdspi.core (CAPI=1) and is not used here.
+#
+#   fusesoc --cores-root . run --target=lint yshestakov:ip:sdio
+#
+# The flag xilinx leaves out rtl/iobuf_generic.v (module IOBUF) because UNISIM has an IOBUF of its own.
+# Settings for the 1-bit SD socket of the Terasic DE0 are the defaults of the targets: NUMIO = 1, OPT_EMMC = 0, OPT_SERDES = 0, OPT_DDR = 0.
+
+filesets:
+  rtl:
+    files:
+      - rtl/sdio/sdio_top.v
+      - rtl/sdio/sdio.v
+      - rtl/sdio/sdwb.v
+      - rtl/sdio/sdckgen.v
+      - rtl/sdio/sdcmd.v
+      - rtl/sdio/sdtxframe.v
+      - rtl/sdio/sdrxframe.v
+      - rtl/sdio/sdfrontend.v
+      - rtl/afifo.v
+    file_type: verilogSource
+
+  iobuf:
+    files:
+      - rtl/iobuf_generic.v
+    file_type: verilogSource
+
+  models:
+    files:
+      - bench/verilog/mdl_sdio.v
+      - bench/verilog/mdl_sdcmd.v
+      - bench/verilog/mdl_sdrx.v
+      - bench/verilog/mdl_sdtx.v
+    file_type: verilogSource
+
+parameters:
+  NUMIO:
+    datatype: int
+    default: 1
+    description: data lines of the card (1, 4 or 8)
+    paramtype: vlogparam
+  OPT_EMMC:
+    datatype: bool
+    default: false
+    paramtype: vlogparam
+  OPT_SERDES:
+    datatype: bool
+    default: false
+    paramtype: vlogparam
+  OPT_DDR:
+    datatype: bool
+    default: false
+    paramtype: vlogparam
+  OPT_DMA:
+    datatype: bool
+    default: false
+    paramtype: vlogparam
+  OPT_1P8V:
+    datatype: bool
+    default: false
+    paramtype: vlogparam
+  LGFIFO:
+    datatype: int
+    default: 10
+    description: log2 of the FIFO size in bytes (10 - 1 KB, a 512 byte block fits twice)
+    paramtype: vlogparam
+
+targets:
+  default: &default
+    filesets: [rtl, "!xilinx? (iobuf)", "sdio_models? (models)"]
+    toplevel: sdio_top
+
+  lint:
+    <<: *default
+    description: Elaborate the Wishbone controller with Icarus (1 data line, no eMMC, no DMA)
+    parameters: [NUMIO, OPT_EMMC, OPT_SERDES, OPT_DDR, OPT_DMA, OPT_1P8V, LGFIFO]
+    default_tool: icarus
+    tools:
+      icarus:
+        iverilog_options: [-g2012]
