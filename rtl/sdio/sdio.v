@@ -216,6 +216,7 @@ module	sdio #(
 		output	wire		o_1p8v,
 		input	wire		i_1p8v,
 		output	wire		o_int,
+		output	wire		o_err,
 		// Interface to PHY
 		// {{{
 		// Not these wires--those will be the connections handled by
@@ -452,7 +453,8 @@ module	sdio #(
 		.i_card_busy(i_card_busy),
 		.o_hwreset_n(o_hwreset_n),
 		.o_1p8v(o_1p8v), .i_1p8v(i_1p8v),
-		.o_int(o_int)
+		.o_int(o_int),
+		.o_err(o_err)
 		// }}}
 	);
 `else
@@ -572,7 +574,8 @@ module	sdio #(
 		.i_card_busy(i_card_busy),
 		.o_hwreset_n(o_hwreset_n),
 		.o_1p8v(o_1p8v), .i_1p8v(i_1p8v),
-		.o_int(o_int)
+		.o_int(o_int),
+		.o_err(o_err)
 		// .o_debug(w_debug)
 		// }}}
 	);
