@@ -227,7 +227,9 @@ module	sdwb #(
 		output	wire			o_hwreset_n,
 		output	wire			o_1p8v,
 		input	wire			i_1p8v,
-		output	reg			o_int
+		output	reg			o_int,
+		// ERR summary: bit 15 of the command word (error latched, new commands refused until it is cleared)
+		output	wire			o_err
 		// }}}
 	);
 
@@ -1191,6 +1193,8 @@ module	sdwb #(
 		w_cmd_word[9:8] = o_cmd_type;
 		w_cmd_word[6:0] = r_cmd;
 	end
+
+	assign	o_err = w_cmd_word[15];
 	// }}}
 
 	// Command argument register

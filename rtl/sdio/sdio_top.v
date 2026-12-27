@@ -363,6 +363,7 @@ module sdio_top #(
 		output	wire		o_1p8v,
 		input	wire		i_1p8v,
 		output	wire		o_int,
+		output	wire		o_err,
 		output	wire	[31:0]	o_debug
 		// }}}
 	);
@@ -546,6 +547,7 @@ module sdio_top #(
 		.o_hwreset_n(o_hwreset_n),
 		.o_1p8v(o_1p8v), .i_1p8v(i_1p8v),
 		.o_int(o_int),
+		.o_err(o_err),
 		// Interface to PHY
 		// {{{
 		.o_cfg_ddr(cfg_ddr), .o_cfg_ds(cfg_ds), .o_cfg_dscmd(cfg_dscmd),
